@@ -23,4 +23,13 @@ In an earlier form, before it was put in this one, the pictures of Sokoban, Stre
 
 ## On the board
 
-@@SPEEDS@@
+At full speed, 60 frames a second. Fourteen programs were run, and pictures of them looked at.
+
+| | Core 0, before the drawing was made quicker | Core 1 : drawing | Core 1 : the SGU-1 |
+| --- | --- | --- | --- |
+| Boom65 | All of it. All of its pictures are drawn since | 11% | 9% |
+| Lasermania | 83% to 98% | 15% | 9% |
+| Robbo | 67% | 14% | 11% |
+
+- Bruce Lee's title is HAM, and the most work found. It keeps to full speed, and 29 of its 60 pictures are drawn. In the game all are.
+- The menu, the debugger and the settings were seen.

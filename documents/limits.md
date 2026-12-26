@@ -19,4 +19,4 @@
 
 ## On the board
 
-@@BOARD@@
+- A HAM picture with another plane over it, such as Bruce Lee's title, is at full speed, but about half of its 60 pictures a second are drawn.

@@ -83,7 +83,7 @@ void VIDFlush(void) { }
 
 #else
 
-#define JOBS            (256)                                                       // More than a frame, and a power of 2
+#define JOBS            (64)                                                        // A power of 2. They are on the chip, as HAM's are 2K each
 #define WAKE_AT         (8)                                                         // Waking the task costs more than queueing.
 #define VIDEO_CORE      (1)
 #define VIDEO_PRIORITY  (4)                                                         // Below the sound's and USB's, above the sound processor's
@@ -126,7 +126,7 @@ void VIDFlush(void) {
 }
 
 static bool _QueueInitialise(void) {
-    jobs = _Allocate(JOBS * sizeof(MCHLINE));
+    jobs = heap_caps_calloc(JOBS,sizeof(MCHLINE),MALLOC_CAP_8BIT | MALLOC_CAP_INTERNAL);
     if (jobs == NULL) return false;
     xTaskCreatePinnedToCore(_Task,"video",4096,NULL,VIDEO_PRIORITY,&task,VIDEO_CORE);
     DSPSetWait(VIDFlush);

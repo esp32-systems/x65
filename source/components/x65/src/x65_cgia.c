@@ -409,26 +409,29 @@ static void KEEPINRAM(_BackgroundLine)(int p) {
             }
             case 0x0E: {                                                            // MODE6 : HAM, 4 commands in 3 bytes
                 const int pixels = (right - left) / pw;
-                uint32_t base[8],half[8];                                           // The base colours, and half of them, to blend
-                for (int i = 0;i < 8;i++) { base[i] = x65Palette[pr[8 + i]];half[i] = (base[i] >> 1) & 0x7F7F7F; }
-                uint32_t rgb = base[0];
+                uint32_t keep[64],add[64];                                          // What each command keeps of the last, and adds
+                for (int i = 0;i < 8;i++) {
+                    const uint32_t colour = x65Palette[pr[8 + i]];
+                    keep[i] = 0;add[i] = colour;                                    // One of the eight colours
+                    keep[8 + i] = 0x7F7F7F;add[8 + i] = (colour >> 1) & 0x7F7F7F;   // Half of it, and half of the last
+                }
+                for (int i = 0x10;i < 0x40;i++) {                                   // Change red, green or blue, by a signed 4 bit
+                    keep[i] = 0xFFFFFF;                                             // number of eights. (See sources.md)
+                    add[i] = (uint32_t)(((((i & 0x0F) ^ 8) - 8) * 8) & 0xFF) << (24 - (i >> 4) * 8);
+                }
+                uint32_t rgb = add[0];
                 uint32_t *deep = lineTo->deep + left;
                 lineTo->isDeep = true;deepFrom = left;deepTo = left + pixels * pw;
                 memset(o,DEEP,pixels * pw);
                 uint16_t a = pl->ms;
+                #define HAM(cmd) { const uint32_t _c = (cmd); \
+                    if ((_c & 0x38) == 8) rgb >>= 1; \
+                    rgb &= keep[_c]; \
+                    rgb = ((rgb & 0x7F7F7F) + (add[_c] & 0x7F7F7F)) ^ ((rgb ^ add[_c]) & 0x808080); \
+                    *deep++ = rgb;if (pw == 2) *deep++ = rgb; }                     // (Three sums at once : none carries into the next.)
                 for (int i = 0;i < pixels;i += 4,a += 3) {
                     const uint32_t w = (MB(a) << 16) | (MB(a + 1) << 8) | MB(a + 2);
-                    for (int shift = 18;shift >= 0;shift -= 6) {
-                        const uint32_t cmd = (w >> shift) & 0x3F;
-                        if (cmd >= 0x10) {                                          // Change red, green or blue, by a signed 4 bit
-                            const uint32_t at = 24 - (cmd >> 4) * 8,mask = 0xFFu << at; // number of eights. (See sources.md)
-                            const uint32_t change = (uint32_t)((int)(((cmd & 0x0F) ^ 8) - 8) * 8) << at;
-                            rgb = (rgb & ~mask) | ((rgb + change) & mask);
-                        } else if (cmd >= 8) rgb = ((rgb >> 1) & 0x7F7F7F) + half[cmd & 7];
-                        else rgb = base[cmd];
-                        *deep++ = rgb;
-                        if (pw == 2) *deep++ = rgb;
-                    }
+                    HAM(w >> 18) HAM((w >> 12) & 0x3F) HAM((w >> 6) & 0x3F) HAM(w & 0x3F)
                 }
                 break;
             }
@@ -522,6 +525,14 @@ void KEEPINRAM(CGIALine)(int y,MCHLINE *to,bool draw) {
         if ((PLANES & (1 << p)) == 0) continue;
         if (PLANES & (0x10 << p)) _SpriteLine(p,y); else _BackgroundLine(p);
     }
-    if (to->isDeep) for (int x = 0;x < MCH_WIDTH;x++) if (x < deepFrom || x >= deepTo || to->pixels[x] != DEEP) to->deep[x] = x65Palette[to->pixels[x]];
+    if (to->isDeep) {                                                               // What is beside it, and in front of it
+        #define PLAIN(x) to->deep[x] = x65Palette[to->pixels[x]]
+        for (int x = 0;x < deepFrom;x++) PLAIN(x);
+        for (int x = deepTo;x < MCH_WIDTH;x++) PLAIN(x);
+        for (int x = deepFrom;x < deepTo;x += 4) {
+            if (*(const uint32_t *)(to->pixels + x) == DEEP * 0x01010101u) continue;
+            for (int k = x;k < x + 4;k++) if (to->pixels[k] != DEEP) PLAIN(k);
+        }
+    }
     if (y == INT_RASTER) _Raise(INT_RSI);
 }
