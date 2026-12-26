@@ -1,0 +1,15 @@
+Options :
+  -start <path>    a program (.xex) on the storage
+  -load <file>     one from the PC
+  -old             its display chip as it was before November 2025, for programs from then
+  -turbo           the processor as fast as there is time for
+  -speed <n>       run at n times the speed, 1-16 ; 0 is flat out
+  -frames <n>      run for n frames, then close
+  -press <text>    hold gamepads' buttons : "60:s 70:- 100:ra/l" is start at frame 60, nothing at 70, then
+                   right and A, with left on the second. The letters are u d l r a b x y s (start) e (select)
+  -type <text>     type to its serial port
+  -screenshot <f>  save the display (a PPM file) when it closes
+  -dump <f>        save the first 64K of its memory when it closes
+  -samples <f>     save the sound : 16 bit samples, two channels, 48000Hz
+
+Print Screen is the menu, and Scroll Lock the debugger. Ctrl-Escape restarts it. Ctrl-F12 is turbo.
