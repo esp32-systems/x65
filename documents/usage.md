@@ -1,0 +1,86 @@
+# Using it
+
+It is an X65 : a 65C816 at 3.14MHz with 16M of memory, the CGIA, which draws 384 x 240 in 256 colours, and the SGU-1, which has nine channels of sound.
+
+## On a PC
+
+```
+make -C source/x65 emulator
+build/x65 -load game.xex
+```
+
+It needs a C compiler, CMake and SDL3. `build/x65 --help` lists the options.
+
+| | |
+| --- | --- |
+| `-start <file>` | A program on the storage |
+| `-load <file>` | One from anywhere on the PC |
+| `-old` | The display chip as it was before November 2025 |
+| `-turbo` | The processor as fast as there is time for |
+| `-speed <n>` | Times real speed, 1 to 16. 0 is flat out |
+| `-press <text>` `-type <text>` | Hold gamepads' buttons, or type to its serial port, for tests. `--help` has an example |
+| `-frames <n>` `-screenshot <file>` `-dump <file>` `-samples <file>` | Run for so long, then save the picture, the first 64K or the sound |
+| `-storage <dir>` `-headless` `-control [port]` | Where the "SD card" is, no window, and `control.py` |
+
+## Starting a program
+
+It is an `.xex` file. On the board's SD card, put them in `/x65`. On a PC, they can be anywhere below the directory that it is started from, which is its "SD card".
+
+If there isn't one in, it shows a list to choose from. After that Print Screen opens the menu, and "Program" has the same list. A letter goes to the next name that starts with it. The program that was in is there again the next time.
+
+**If it shows nothing**, it may be from before November 2025, when the X65's display chip was changed. Choose "Before Nov 2025" for "Display chip" in the menu, then Restart. Monitors such as Wozmon use only the serial port : see below.
+
+## Keys, gamepads and a mouse
+
+The keyboard, mouse and USB gamepads are the X65's own. Up to four gamepads can be plugged in. If you haven't one, these keys are the first gamepad as well as keys :
+
+| | |
+| --- | --- |
+| Direction | Arrows |
+| A, B | Z, X |
+| X, Y | A, S |
+| Start, Select | Return, Tab |
+
+"Keys" in the menu stops them being one, if a program that uses both is confused.
+
+## The emulator's own keys
+
+| | |
+| --- | --- |
+| Print Screen | The menu |
+| Scroll Lock | The debugger |
+| Ctrl-F12 | Turbo |
+| Ctrl-Escape | Restart, as if it was turned off and on |
+
+## The menu
+
+Arrow keys move and change, and Return chooses. What you choose is kept in `x65.cfg`, which is in `/x65` on the board.
+
+- **About it** : what the program says of itself, if it does.
+- **Processor** : "Turbo" gives it all the time that there is. A slow game is smoother.
+- **Display chip** : as it is today, or as it was before November 2025. Restart it then.
+- **Volume** and **Speed**.
+
+## The serial port
+
+What a program sends is printed, on a PC. `control.py serial "text\n"` sends to it, and shows what has come back, on the board too.
+
+## The debugger
+
+Scroll Lock stops it, and shows the instructions, registers and memory. Addresses have six digits, the first two being the bank.
+
+| | |
+| --- | --- |
+| F7, F8 | One instruction, or over a `jsr` or `jsl` |
+| F9 | Stop at the address at the top, or not |
+| F2 | Back to where it is |
+| 0 to F | Type an address. With Shift, for the memory below |
+| Tab | Hold it to see the picture |
+| F1 | Restart |
+| F5 or Escape | Go on |
+
+How long an immediate value is depends on the M and X flags. It shows them as they are now, and follows `rep` and `sep` down the screen.
+
+## Controlling it from the PC
+
+`source/scripts/control.py -h` lists what it can do : copy files, start a program, press buttons, take pictures, read memory and measure. `control.py try game.xex` puts one on the board and starts it, which is quick when writing them. `--port tcp:localhost:6565` is for the PC version, started with `-control`.

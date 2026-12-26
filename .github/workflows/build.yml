@@ -131,5 +131,5 @@ jobs:
           mv x65-windows x65 && zip -qr x65-windows.zip x65
           (cd x65-board && zip -qr ../x65-board.zip *)
           gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" \
-            --notes "It needs no ROMs. roms.md says where games are. The board : esptool write-flash 0 x65-board.bin, as install.md says" \
+            --notes "It needs no ROMs. roms.md says where programs are. The board : esptool write-flash 0 x65-board.bin, as install.md says" \
             x65-linux/x65-linux.tar.gz x65-windows.zip x65-board.zip x65-board/x65-board.bin

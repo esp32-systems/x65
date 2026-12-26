@@ -77,7 +77,7 @@ void CGIAReset(void);
 uint8_t CGIARead(int reg);                                                          // $FF00 to $FF7F
 void CGIAWrite(int reg,uint8_t data);
 void CGIAStartFrame(void);
-void CGIALine(int line,MCHLINE *to);
+void CGIALine(int line,MCHLINE *to,bool draw);                                      // Not drawn : everything but the pixels
 void CGIAVerticalBlank(void);
 void CGIASetOld(int on);                                                            // As it was before November 2025, for its programs. Then reset it
 int CGIAGetOld(void);

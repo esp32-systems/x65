@@ -4,7 +4,7 @@
 //      Name :      x65_cgia.c
 //      Purpose :   The CGIA : four planes (display list backgrounds or sprites) over the
 //                  backdrop, a line at a time, 384 colour indices. Written from the X65
-//                  Book (chapters 4 and 11, Appendix A) ; documents/hardware/cgia.md has the choices
+//                  Book (chapters 4 and 11, Appendix A) ; documents/development/sources.md has the choices
 //                  made where it is silent (some measured from the X65's emulator).
 //      Date :      21st December 2026
 //      Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
@@ -236,6 +236,7 @@ done:
 //      Pixels out : put (index) at x, a plane's line being drawn into out[].
 //
 static uint8_t *out;
+static bool isShown;                                                                // Or it only follows the lists
 
 //
 //      MODE6's colours aren't in the palette, so they are kept beside the line, which has DEEP where they show. A plane in front of it
@@ -330,11 +331,11 @@ static void KEEPINRAM(_BackgroundLine)(int p) {
     if (scroll != 0) {                                                              // Drawn into a wider scratch
         extra = (-scroll + cellWidth - 1) / cellWidth + 1;                          // line, shifted, then the window
         if (extra < 1) extra = 1;                                                   // between the borders is copied
-        memcpy(scrollLine + SCROLL_MAX,out,MCH_WIDTH);                              // back (so what is underneath
+        if (isShown) memcpy(scrollLine + SCROLL_MAX,out,MCH_WIDTH);                              // back (so what is underneath
         out = scrollLine + SCROLL_MAX;                                              // still shows through).
     }
     uint8_t *o = out + left + scroll;
-    if (mode >= 8 && right > left) {
+    if (isShown && mode >= 8 && right > left) {
         int pw = (flags & PF_DOUBLE) ? 2 : 1;                                       // Pixel width
         int extraPixels = extra * cellWidth / pw;
         switch (mode) {
@@ -387,8 +388,6 @@ static void KEEPINRAM(_BackgroundLine)(int p) {
                         }
                     }
                 }
-                int bytes = bpp == 3 ? (pixels / 4) * 3 : (pixels * bpp) / 8;
-                pl->ms += stride ? stride : bytes;
                 break;
             }
             case 0x0A:                                                              // MODE2 : attribute text
@@ -409,37 +408,28 @@ static void KEEPINRAM(_BackgroundLine)(int p) {
                 break;
             }
             case 0x0E: {                                                            // MODE6 : HAM, 4 commands in 3 bytes
-                int pixels = (right - left) / pw;
-                uint32_t rgb = x65Palette[pr[8]];
-                uint16_t a = pl->ms;
-                uint32_t w = 0;
+                const int pixels = (right - left) / pw;
+                uint32_t base[8],half[8];                                           // The base colours, and half of them, to blend
+                for (int i = 0;i < 8;i++) { base[i] = x65Palette[pr[8 + i]];half[i] = (base[i] >> 1) & 0x7F7F7F; }
+                uint32_t rgb = base[0];
                 uint32_t *deep = lineTo->deep + left;
                 lineTo->isDeep = true;deepFrom = left;deepTo = left + pixels * pw;
                 memset(o,DEEP,pixels * pw);
-                for (int i = 0;i < pixels;i++) {
-                    uint32_t k = i & 3;
-                    if (k == 0) { w = (MB(a) << 16) | (MB(a + 1) << 8) | MB(a + 2);a += 3; }
-                    int cmd = (w >> (18 - 6 * k)) & 0x3F;
-                    int arg = cmd & 7;
-                    switch (cmd >> 3) {
-                        case 0: rgb = x65Palette[pr[8 + arg]];break;                // Base colour
-                        case 1: {                                                   // Blend with a base colour
-                            uint32_t b = x65Palette[pr[8 + arg]];
-                            rgb = ((rgb >> 1) & 0x7F7F7F) + ((b >> 1) & 0x7F7F7F);
-                            break;
-                        }
-                        default: {                                                  // Modify a channel
-                            int shift = cmd >= 0x30 ? 0 : cmd >= 0x20 ? 8 : 16;
-                            int ch = (rgb >> shift) & 0xFF;
-                            ch += (((cmd & 0x0F) ^ 8) - 8) * 8;                     // A signed 4 bit number (see sources.md)
-                            rgb = (rgb & ~(0xFFu << shift)) | ((uint32_t)(ch & 0xFF) << shift);
-                            break;
-                        }
+                uint16_t a = pl->ms;
+                for (int i = 0;i < pixels;i += 4,a += 3) {
+                    const uint32_t w = (MB(a) << 16) | (MB(a + 1) << 8) | MB(a + 2);
+                    for (int shift = 18;shift >= 0;shift -= 6) {
+                        const uint32_t cmd = (w >> shift) & 0x3F;
+                        if (cmd >= 0x10) {                                          // Change red, green or blue, by a signed 4 bit
+                            const uint32_t at = 24 - (cmd >> 4) * 8,mask = 0xFFu << at; // number of eights. (See sources.md)
+                            const uint32_t change = (uint32_t)((int)(((cmd & 0x0F) ^ 8) - 8) * 8) << at;
+                            rgb = (rgb & ~mask) | ((rgb + change) & mask);
+                        } else if (cmd >= 8) rgb = ((rgb >> 1) & 0x7F7F7F) + half[cmd & 7];
+                        else rgb = base[cmd];
+                        *deep++ = rgb;
+                        if (pw == 2) *deep++ = rgb;
                     }
-                    *deep++ = rgb;
-                    if (pw == 2) *deep++ = rgb;
                 }
-                pl->ms += stride ? stride : (pixels / 4) * 3;
                 break;
             }
             case 0x0F: {                                                            // MODE7 : affine, texture of bytes
@@ -451,8 +441,6 @@ static void KEEPINRAM(_BackgroundLine)(int p) {
                     if (!(c == 0 && transparent)) o[x] = c;
                     u += du << 8;v += dv << 8;
                 }
-                pl->u += (int16_t)(pr[12] | (pr[13] << 8)) << 8;
-                pl->v += (int16_t)(pr[14] | (pr[15] << 8)) << 8;
                 break;
             }
             default:                                                                // MODE4 : reserved. The
@@ -462,8 +450,17 @@ static void KEEPINRAM(_BackgroundLine)(int p) {
     }
     #undef MB
     if (out != lineOut) {                                                           // Scrolled : the window back
-        if (right > left) memcpy(lineOut + left,out + left,right - left);
+        if (isShown && right > left) memcpy(lineOut + left,out + left,right - left);
         out = lineOut;
+    }
+    if (mode >= 8 && right > left) {                                                // These go on after each line, not each row.
+        const int pixels = (right - left) / ((flags & PF_DOUBLE) ? 2 : 1) + ((mode == 0x09) ? extra * cellWidth / ((flags & PF_DOUBLE) ? 2 : 1) : 0);
+        if (mode == 0x09) pl->ms += stride ? stride : (bpp == 3) ? (pixels / 4) * 3 : (pixels * bpp) / 8;
+        if (mode == 0x0E) pl->ms += stride ? stride : (pixels / 4) * 3;
+        if (mode == 0x0F) {
+            pl->u += (int16_t)(pr[12] | (pr[13] << 8)) << 8;
+            pl->v += (int16_t)(pr[14] | (pr[15] << 8)) << 8;
+        }
     }
     if (++pl->rowLine >= pl->rowLines) {                                            // The end of the row
         pl->rowLine = 0;
@@ -489,7 +486,7 @@ static void KEEPINRAM(_SpriteLine)(int p,int y) {
             _LoadSprite(p,sp,a);
             if (sp->next == a) sp->next = 0;
         }
-        if ((pr[0] & (1 << s)) == 0) continue;
+        if (!isShown || (pr[0] & (1 << s)) == 0) continue;
         if (y < sp->y || y >= sp->y + sp->lines) continue;
         int row = y - sp->y;
         if (sp->flags & 0x80) row = sp->lines - 1 - row;
@@ -515,8 +512,9 @@ static void KEEPINRAM(_SpriteLine)(int p,int y) {
 /**
  * @brief      Draw a line : the backdrop, then the enabled planes, back to front.
  */
-void KEEPINRAM(CGIALine)(int y,MCHLINE *to) {
-    memset(to->pixels,BACK_COLOR,MCH_WIDTH);
+void KEEPINRAM(CGIALine)(int y,MCHLINE *to,bool draw) {
+    isShown = draw;
+    if (draw) memset(to->pixels,BACK_COLOR,MCH_WIDTH);
     lineTo = to;out = to->pixels;
     const char *order = orders[ORDER % 24];
     for (int i = 0;i < 4;i++) {

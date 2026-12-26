@@ -173,7 +173,7 @@ void KEEPINRAM(MCHRunFrame)(bool draw) {
         const int64_t end = lines * MCH_CLOCK / MCH_LINE_RATE;
         if (line < MCH_ROWS) {
             l.row = line;l.isDeep = false;
-            if (isIn) CGIALine(line,&l); else memset(l.pixels,0,MCH_WIDTH);
+            if (isIn) CGIALine(line,&l,draw); else memset(l.pixels,0,MCH_WIDTH);
             if (draw) VIDLine(&l);
         }
         if (isIn) {
