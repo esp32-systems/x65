@@ -445,8 +445,8 @@ static void KEEPINRAM(_BackgroundLine)(int p) {
             case 0x0F: {                                                            // MODE7 : affine, texture of bytes
                 int tw = 1 << ((pr[3] & 7) + 1),th = 1 << (((pr[3] >> 4) & 7) + 1);
                 int32_t du = (int16_t)(pr[8] | (pr[9] << 8)),dv = (int16_t)(pr[10] | (pr[11] << 8));
-                int32_t u = pl->u,v = pl->v;                                        // 16.16 : u, v are whole texels,
-                for (int x = 0;x < right - left;x++) {                              // the steps 8.8.
+                int32_t u = pl->u,v = pl->v;                                        // 16.16. The registers are 8.8.
+                for (int x = 0;x < right - left;x++) {
                     uint8_t c = MB(pl->ms + ((v >> 16) & (th - 1)) * tw + ((u >> 16) & (tw - 1)));
                     if (!(c == 0 && transparent)) o[x] = c;
                     u += du << 8;v += dv << 8;
@@ -455,7 +455,7 @@ static void KEEPINRAM(_BackgroundLine)(int p) {
                 pl->v += (int16_t)(pr[14] | (pr[15] << 8)) << 8;
                 break;
             }
-            default:                                                                // MODE4 : reserved. The       
+            default:                                                                // MODE4 : reserved. The
                 memset(out,0xEA,MCH_WIDTH);                                         // X65's emulator shows $EA.
                 break;
         }
@@ -502,15 +502,8 @@ static void KEEPINRAM(_SpriteLine)(int p,int y) {
         uint16_t a = sp->data + row * bytesLine;                                    // 4 pixels a byte multicolour
         int pixels = bytesLine * 8 / bpp;
         for (int i = 0;i < pixels;i++) {
-            int v;
-            if (bpp == 3) {
-                uint32_t g = i >> 2,k = i & 3;
-                uint32_t w = (M(p,a + g*3) << 16) | (M(p,a + g*3 + 1) << 8) | M(p,a + g*3 + 2);
-                v = (w >> (18 - 6 * k)) & 7;
-            } else {
-                int bit = i * bpp;
-                v = (M(p,a + (bit >> 3)) >> (8 - bpp - (bit & 7))) & ((1 << bpp) - 1);
-            }
+            const int bit = i * bpp;                                                // (3 bit ones go from a byte into the next.)
+            const int v = (((M(p,a + (bit >> 3)) << 8) | M(p,a + (bit >> 3) + 1)) >> (16 - bpp - (bit & 7))) & ((1 << bpp) - 1);
             if (v == 0) continue;
             uint8_t c = v < 4 ? sp->colour[v] : v < 12 ? pr[8 + v - 4] : sp->colour[v - 12] ^ 4;
             int xi = (sp->flags & 0x40) ? pixels - 1 - i : i;
