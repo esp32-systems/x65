@@ -129,13 +129,16 @@ static inline __attribute__((always_inline)) uint32_t _f24(uint32_t *pc,uint32_t
                           ea = ((dbr | RD(_p) | (RD((_p + 1) & 0xFFFF) << 8)) + y) & 0xFFFFFF; wm = 0xFFFFFF; }
 
 //
-//      Data, 8 or 16 bits by M (accumulator) or X (index).
+//      Data, 8 or 16 bits by M (accumulator) or X (index). There are so many of the 16 bit ones that they are functions : it is 30K smaller,
+//      and as fast.
 //
+static __attribute__((noinline)) uint32_t KEEPINRAM(_C816Read16)(uint32_t ea,uint32_t wm) { const uint32_t l = RD(ea);return l | (RD((ea + 1) & wm) << 8); }
+static __attribute__((noinline)) void KEEPINRAM(_C816Write16)(uint32_t ea,uint32_t wm,uint32_t v) { WR(ea,v);WR((ea + 1) & wm,v >> 8); }
 #define LD8()           RD(ea)
-#define LD16()          (RD(ea) | (RD((ea + 1) & wm) << 8))
+#define LD16()          _C816Read16(ea,wm)
 #define LDM()           (fM ? LD8() : (cyc++,LD16()))
 #define LDX()           (fX ? LD8() : (cyc++,LD16()))
-#define ST16(v)         { uint32_t _v = (v); WR(ea,_v); WR((ea + 1) & wm,_v >> 8); }
+#define ST16(v)         _C816Write16(ea,wm,(v));
 #define STM(v)          { if (fM) WR(ea,(v)); else { cyc++; ST16(v); } }
 #define STX(v)          { if (fX) WR(ea,(v)); else { cyc++; ST16(v); } }
 #define IMMM()          (fM ? FETCH8() : (cyc++,FETCH16()))
@@ -284,22 +287,27 @@ static __attribute__((noinline)) uint32_t _C816DecimalSBC(uint32_t a,uint32_t n,
 #define RMW(MODE,OP)    { MODE; if (fM) { m = LD8(); OP; WR(ea,m); } else { cyc += 2; m = LD16(); OP; ST16(m); } }
 #define ACC(OP)         { if (fM) { m = a & 0xFF; OP; a = (a & 0xFF00) | m; } else { m = a; OP; a = m; } }
 
+//
+//      An operation in all its addressing modes : each finds where, and they share what is done.
+//
 #define ALU_GROUP(base,OP)                                                                                  \
-    case base+0x01: M_DPXI;     v = LDM(); OP(v); break;                                                    \
-    case base+0x03: M_SR;       v = LDM(); OP(v); break;                                                    \
-    case base+0x05: M_DP;       v = LDM(); OP(v); break;                                                    \
-    case base+0x07: M_DPIL;     v = LDM(); OP(v); break;                                                    \
-    case base+0x09: v = IMMM();            OP(v); break;                                                    \
-    case base+0x0D: M_ABS;      v = LDM(); OP(v); break;                                                    \
-    case base+0x0F: M_LONG;     v = LDM(); OP(v); break;                                                    \
-    case base+0x11: M_DPIY(1);  v = LDM(); OP(v); break;                                                    \
-    case base+0x12: M_DPI;      v = LDM(); OP(v); break;                                                    \
-    case base+0x13: M_SRIY;     v = LDM(); OP(v); break;                                                    \
-    case base+0x15: M_DPX;      v = LDM(); OP(v); break;                                                    \
-    case base+0x17: M_DPILY;    v = LDM(); OP(v); break;                                                    \
-    case base+0x19: M_ABSY(1);  v = LDM(); OP(v); break;                                                    \
-    case base+0x1D: M_ABSX(1);  v = LDM(); OP(v); break;                                                    \
-    case base+0x1F: M_LONGX;    v = LDM(); OP(v); break;
+    case base+0x01: M_DPXI;     goto OP##_LOAD;                                                      \
+    case base+0x03: M_SR;       goto OP##_LOAD;                                                      \
+    case base+0x05: M_DP;       goto OP##_LOAD;                                                      \
+    case base+0x07: M_DPIL;     goto OP##_LOAD;                                                      \
+    case base+0x09: v = IMMM();   goto OP##_DO;                                                        \
+    case base+0x0D: M_ABS;      goto OP##_LOAD;                                                      \
+    case base+0x0F: M_LONG;     goto OP##_LOAD;                                                      \
+    case base+0x11: M_DPIY(1);  goto OP##_LOAD;                                                      \
+    case base+0x12: M_DPI;      goto OP##_LOAD;                                                      \
+    case base+0x13: M_SRIY;     goto OP##_LOAD;                                                      \
+    case base+0x15: M_DPX;      goto OP##_LOAD;                                                      \
+    case base+0x17: M_DPILY;    goto OP##_LOAD;                                                      \
+    case base+0x19: M_ABSY(1);  goto OP##_LOAD;                                                      \
+    case base+0x1D: M_ABSX(1);  goto OP##_LOAD;                                                      \
+    case base+0x1F: M_LONGX;                                                                      \
+    OP##_LOAD: v = LDM();                                                                                   \
+    OP##_DO: OP(v); break;
 
 #define SHIFT_GROUP(base,OP)                                                                                \
     case base+0x06: RMW(M_DP,OP); break;                                                                    \

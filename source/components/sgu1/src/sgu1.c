@@ -39,7 +39,7 @@
 #ifdef ESP_PLATFORM
 #include "esp_attr.h"
 #define HOT IRAM_ATTR                                                               // Render code in internal RAM
-#define HOTDATA DRAM_ATTR
+#define HOTDATA                                                                     // (Its data starts as 0, so it is on the chip already.)
 #else
 #define HOT
 #define HOTDATA

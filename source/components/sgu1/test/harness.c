@@ -35,6 +35,8 @@ static void SineVoice(int ch,int freq,int mul,int rr) {
     Reg(0x22,0x40); Reg(0x23,0);
 }
 
+static void Fresh(void) { SGUReset();Select(0xFF);Reg(0x20,128);Select(0); }                // With its main volume as it is made, not 0
+
 static void Render(int n,int16_t *left,int16_t *right) {
     for (int i = 0; i < n; i++) {
         int16_t l,r;
@@ -73,7 +75,7 @@ int main(void) {
     //
     //      Service bank.
     //
-    SGUReset();
+    Fresh();
     Select(0xFF);
     CHECK(SGURead(0) == 'S' && SGURead(1) == 'G' && SGURead(2) == 'U' && SGURead(3) == '1',"magic");
     CHECK(SGURead(4) == 1 && SGURead(5) == 0,"version 1.0");
@@ -81,13 +83,13 @@ int main(void) {
     //
     //      Silence after reset.
     //
-    SGUReset();
+    Fresh();
     Render(4800,buffer,NULL);
     CHECK(Peak(buffer,4800) == 0,"silent after reset");
     //
     //      Pitch : FREQ 7382 is A4 (440Hz) ; MUL 2 doubles it ; B4 = 8286.
     //
-    SGUReset();
+    Fresh();
     SineVoice(0,7382,1,15);
     Reg(0x24,0x03);                                                                 // GATE + TRIG : note on
     Render(SGU_RATE,buffer,NULL);
@@ -146,7 +148,7 @@ int main(void) {
     //
     //      Envelope : slow attack rises, diagnostic reads see it.
     //
-    SGUReset();
+    Fresh();
     SineVoice(0,7382,1,15);
     Reg(0x02,0x40); Reg(0x07,0xF0);                                                 // AR 20
     Reg(0x25,0x80);                                                                 // DIAG
@@ -163,7 +165,7 @@ int main(void) {
     //
     //      TL : 24 steps (18dB) quieter is about an eighth.
     //
-    SGUReset();
+    Fresh();
     SineVoice(0,7382,1,15);
     Reg(0x24,0x03);
     Render(9600,buffer,NULL);
@@ -186,7 +188,7 @@ int main(void) {
     //
     //      FM : a modulator makes harmonics (more energy above the fundamental).
     //
-    SGUReset();
+    Fresh();
     SineVoice(0,7382,1,15);
     Reg(0x24,0x03);
     Render(9600,buffer,NULL);
@@ -202,7 +204,7 @@ int main(void) {
     //
     //      Filter : low pass at a low cutoff quietens a high note.
     //
-    SGUReset();
+    Fresh();
     SineVoice(0,7382 * 8,1,15);                                                     // 3520Hz
     Reg(0x24,0x03);
     Render(9600,buffer,NULL);
@@ -219,7 +221,7 @@ int main(void) {
     //
     //      Sweeps : frequency up raises FREQ to BOUND << 8 ; volume down to BOUND.
     //
-    SGUReset();
+    Fresh();
     SineVoice(0,0x1000,1,15);
     Reg(0x30,10); Reg(0x31,0); Reg(0x32,0x88); Reg(0x33,0x30);                      // every 10, up 8/128, to $3000
     Reg(0x34,10); Reg(0x35,0); Reg(0x36,0x02); Reg(0x37,0x10);                      // every 10, down 2, to $10
@@ -232,7 +234,7 @@ int main(void) {
     //
     //      PCM : uploaded through the service port, played at the native rate, stops at END.
     //
-    SGUReset();
+    Fresh();
     Select(0xFF);
     Reg(0x1E,0); Reg(0x1C,0); Reg(0x1D,0);
     for (int i = 0; i < 4800; i++) Reg(0x1F,(i / 24) & 1 ? 0x60 : 0xA0);            // 1kHz square, +-96
@@ -254,7 +256,7 @@ int main(void) {
     //
     //      Clipping : every channel loud sets STATUS bit 0 ; reading clears it.
     //
-    SGUReset();
+    Fresh();
     for (int c = 0; c < SGU_CHANNELS; c++) { SineVoice(c,7382,1,15); Reg(0x22,0x7F); Reg(0x24,0x03); }
     Render(4800,NULL,NULL);
     Select(0xFF);
@@ -269,10 +271,10 @@ int main(void) {
     //
     //      Two part render gives the same as the one call.
     //
-    SGUReset();
+    Fresh();
     for (int c = 0; c < SGU_CHANNELS; c++) { SineVoice(c,3000 + c * 700,1 + c % 3,15); Reg(0x24,0x03); }
     Render(4800,buffer,NULL);
-    SGUReset();
+    Fresh();
     for (int c = 0; c < SGU_CHANNELS; c++) { SineVoice(c,3000 + c * 700,1 + c % 3,15); Reg(0x24,0x03); }
     bool same = true;
     for (int i = 0; i < 4800; i += SGU_BLOCK) {                                     // 4800 is 200 blocks
