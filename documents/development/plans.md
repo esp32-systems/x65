@@ -15,6 +15,6 @@ The X65 for the Olimex ESP32-P4-PC, Linux and Windows, by `/aux/systems/common/r
 - [x] On the board, at full speed.
 - [x] The Windows version.
 - [x] Its repository.
-- [ ] Version 1.0.
+- [x] Version 1.0.
 
 `../todo.md` has what could come after.
