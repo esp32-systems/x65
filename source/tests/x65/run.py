@@ -306,7 +306,7 @@ def Pads(work):
         link.Command("KEYS","0");m = Now()
         Check("and that no key is down",m[0x40] == 1 and not any(m[0x41:0x60]),m[0x40:0x60].hex())
         link.Close()
-        Check("control.py says what program is in",Control("program").strip() == "/t.xex")
+        Check("control.py says what program is in",Control("start").strip() == "/t.xex")
     finally:
         p.terminate();p.wait()
 

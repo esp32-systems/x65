@@ -21,7 +21,7 @@ build/x65 -headless -speed 0 -frames 900 -load game.xex -press "300:s 310:-" -sc
 ```
 
 2. Run the tests in `tests.md`. All should pass.
-3. When GitHub has built it, `python3 source/scripts/flash.py` puts its file on the board, if the owner says that the board can be used. Then the same, with `control.py` : `program`, `joy`, `shot`, and `cores` for the speed, which should be 60 frames a second.
+3. When GitHub has built it, `python3 source/scripts/flash.py` puts its file on the board, if the owner says that the board can be used. Then the same, with `control.py` : `start`, `joy`, `shot`, and `cores` for the speed, which should be 60 frames a second.
 
 If all that is right :
 
