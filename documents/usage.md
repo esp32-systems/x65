@@ -75,6 +75,7 @@ Scroll Lock stops it, and shows the instructions, registers and memory. Addresse
 | F9 | Stop at the address at the top, or not |
 | F2 | Back to where it is |
 | 0 to F | Type an address. With Shift, for the memory below |
+| Up, Down | The memory, a screenful back or on |
 | Tab | Hold it to see the picture |
 | F1 | Restart |
 | F5 or Escape | Go on |
@@ -83,4 +84,10 @@ How long an immediate value is depends on the M and X flags. It shows them as th
 
 ## Controlling it from the PC
 
-`source/scripts/control.py -h` lists what it can do : copy files, start a program, press buttons, take pictures, read memory and measure. `control.py try game.xex` puts one on the board and starts it, which is quick when writing them. `--port tcp:localhost:6565` is for the PC version, started with `-control`.
+`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. It copies files, starts programs, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
+
+```
+control.py shot   save the display, as shot.png
+```
+
+`control.py try game.xex` puts a program on the board and starts it, which is quick when writing them.

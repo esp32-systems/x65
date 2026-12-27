@@ -88,13 +88,13 @@ static void _DebuggerLines(int n,char *buffer) {                                
     const int dl = 0x38;
     #define WORD(r) (CGIARead(r) | (CGIARead((r) + 1) << 8))
     switch (n) {
-        case 0: sprintf(buffer,"PLANES %02X ORD %02X",CGIARead(0x30),CGIARead(0x31));break;
-        case 1: sprintf(buffer,"LINE %3d",line);break;
-        case 2: sprintf(buffer,"BACK %02X",CGIARead(0x32));break;
-        case 3: sprintf(buffer,"INT %02X %02X",CGIARead(0x1A),CGIARead(0x1B));break;
-        case 4: sprintf(buffer,"0 %04X  1 %04X",WORD(dl),WORD(dl + 2));break;
-        case 5: sprintf(buffer,"2 %04X  3 %04X",WORD(dl + 4),WORD(dl + 6));break;
-        case 6: sprintf(buffer,"TIMERS %02X %02X %02X",RIAPeek(0xFF9D),RIAPeek(0xFF9E),RIAPeek(0xFF9F));break;
+        case 0: sprintf(buffer,"PLN\t%02X\tOR\t%02X",CGIARead(0x30),CGIARead(0x31));break;
+        case 1: sprintf(buffer,"LN\t%d",line);break;
+        case 2: sprintf(buffer,"BK\t%02X",CGIARead(0x32));break;
+        case 3: sprintf(buffer,"INT\t%02X %02X",CGIARead(0x1A),CGIARead(0x1B));break;
+        case 4: sprintf(buffer,"DL0\t%04X\tD1\t%04X",WORD(dl),WORD(dl + 2));break;
+        case 5: sprintf(buffer,"DL2\t%04X\tD3\t%04X",WORD(dl + 4),WORD(dl + 6));break;
+        case 6: sprintf(buffer,"TMR\t%02X %02X %02X",RIAPeek(0xFF9D),RIAPeek(0xFF9E),RIAPeek(0xFF9F));break;
     }
 }
 #endif
@@ -164,6 +164,9 @@ static void KEEPINRAM(_RunTo)(int64_t until) {
  * @param[in]  draw  Show it
  */
 void KEEPINRAM(MCHRunFrame)(bool draw) {
+    #ifdef CPU_DEBUGGER
+    DBGNewFrame();
+    #endif
     static MCHLINE l;
     PADUpdate();
     const bool isIn = PRGIsIn();

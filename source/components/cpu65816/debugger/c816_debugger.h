@@ -26,12 +26,13 @@
 #include <stdbool.h>
 #include "cpu65816.h"
 
-typedef void (*DBGINFOFUNCTION)(int line,char *buffer);                             // A line of the machine's own
+typedef void (*DBGINFOFUNCTION)(int line,char *buffer);                             // "NAME\tVALUE\tNAME\tVALUE", 0-6
 
 void DBGSetMachine(uint8_t (*peek)(uint32_t address),DBGINFOFUNCTION info,void (*reset)(void));
 void DBGSetIdle(void (*function)(void));                                            // Called all the time while stopped
 void DBGStartStopped(void);                                                         // Start in the debugger (-debug)
 int DBGExecute(int cycles);                                                         // C816Execute(), under the debugger
+void DBGNewFrame(void);                                                             // The machine : a frame begins (CY counts from it)
 bool DBGIsShowing(void);                                                            // The debugger's screen is on the display.
 bool DBGIsStopped(void);
 int DBGStepOverAddress(uint32_t address);                                           // After a JSR or JSL there, else -1.
