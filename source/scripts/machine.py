@@ -36,7 +36,7 @@ def Start(link,storage,words,args):
     name = Text(link.Command("PROGRAM",*[ Given(w) for w in words ],timeout = 60))
     if not words: print(name or "nothing")
 
-@Command("serial [text]","send this to its serial port (\\n is return), and show what it has sent")
+@Command("serial [text]","send this to its serial port (\\n is return), and show what it has sent",words = (0,99))
 def SerialCommand(link,storage,words,args):
     text = " ".join(words).replace("\\n","\r").encode("latin-1")
     got = bytes.fromhex(link.Command("SERIAL",*([ Hex(text) ] if text else [])))
