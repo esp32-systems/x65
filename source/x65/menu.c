@@ -46,7 +46,7 @@
 #define BOX_HEIGHT      ((ROWS + 2) * CELL_HEIGHT)
 #define BOX_X           ((DSP_WIDTH - BOX_WIDTH) / 2)
 #define BOX_Y           ((DSP_HEIGHT - BOX_HEIGHT) / 2)
-#define PROGRAMS        "/x65"                                                      // Where programs are
+#define PROGRAMS        "/software/x65"                                             // Where programs are
 #define KEYS            (16)                                                        // In the queue, a power of 2
 
 #define COLOUR_BORDER   (0x404040)

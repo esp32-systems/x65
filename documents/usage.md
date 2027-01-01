@@ -24,7 +24,7 @@ It needs a C compiler, CMake and SDL3. `build/x65 --help` lists the options.
 
 ## Starting a program
 
-It is an `.xex` file. On the board's SD card, put them in `/x65`. On a PC, they can be anywhere below the directory that it is started from, which is its "SD card".
+It is an `.xex` file. On the board's SD card, put them in `/software/x65`. On a PC, they can be anywhere below the directory that it is started from, which is its "SD card".
 
 If there isn't one in, it shows a list to choose from. After that Print Screen opens the menu, and "Program" has the same list. A letter goes to the next name that starts with it. The program that was in is there again the next time.
 
@@ -54,7 +54,7 @@ The keyboard, mouse and USB gamepads are the X65's own. Up to four gamepads can 
 
 ## The menu
 
-Arrow keys move and change, and Return chooses. What you choose is kept in `x65.cfg`, which is in `/x65` on the board.
+Arrow keys move and change, and Return chooses. What you choose is kept in `x65.cfg`, which is in `/software/x65` on the board.
 
 - **About it** : what the program says of itself, if it does.
 - **Processor** : "Turbo" gives it all the time that there is. A slow game is smoother.

@@ -28,7 +28,7 @@ ADDRESS_DIGITS = 6
 JOYSTICK = { "up":1,"down":2,"left":4,"right":8,"a":0x100,"b":0x200,"x":0x800,"y":0x1000,"l":0x4000,"r":0x8000,"select":0x40000,"start":0x80000 }
 PLAYERS = { "1":"0","2":"1","3":"2","4":"3" }
 START_WORD = "PROGRAM"
-START_DIRECTORY = "/x65"
+START_DIRECTORY = "/software/x65"
 LOAD_AT = None
 
 @Command("start [file | -]","what program is running, or start one that is on the storage","media",(0,1))
