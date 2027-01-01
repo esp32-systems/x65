@@ -12,4 +12,4 @@ Options :
   -dump <f>        save the first 64K of its memory when it closes
   -samples <f>     save the sound : 16 bit samples, two channels, 48000Hz
 
-Print Screen is the menu, and Scroll Lock the debugger. Ctrl-Escape restarts it. Ctrl-F12 is turbo.
+Ctrl-F11 is the menu, and Scroll Lock the debugger. Ctrl-Escape restarts it. Ctrl-F12 is turbo.

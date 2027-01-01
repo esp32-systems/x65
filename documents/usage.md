@@ -27,7 +27,7 @@ It needs a C compiler, CMake and SDL3. `build/x65 --help` lists the options.
 
 It is an `.xex` file. On the board's SD card, put them in `/software/x65`. On a PC, they can be anywhere below the directory that it is started from, which is its "SD card".
 
-If there isn't one in, it shows a list to choose from. After that Print Screen opens the menu, and "Program" has the same list. A letter goes to the next name that starts with it. The program that was in is there again the next time.
+If there isn't one in, it shows a list to choose from. After that Ctrl-F11 opens the menu, and "Program" has the same list. A letter goes to the next name that starts with it. The program that was in is there again the next time.
 
 **If it shows nothing**, it may be from before November 2025, when the X65's display chip was changed. Choose "Before Nov 2025" for "Display chip" in the menu, then Restart. Monitors such as Wozmon use only the serial port : see below.
 
@@ -48,7 +48,7 @@ The keyboard, mouse and USB gamepads are the X65's own. Up to four gamepads can 
 
 | | |
 | --- | --- |
-| Print Screen | The menu |
+| Ctrl-F11 | The menu |
 | Scroll Lock | The debugger |
 | Ctrl-F12 | Turbo |
 | Ctrl-Escape | Restart, as if it was turned off and on |
@@ -85,7 +85,7 @@ How long an immediate value is depends on the M and X flags. It shows them as th
 
 ## Controlling it from the PC
 
-`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. It copies files, starts programs, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
+`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. In the Windows and Linux downloads it is beside the emulator, as `control.py`, and needs Python 3. It copies files, starts programs, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
 
 ```
 control.py shot   save the display, as shot.png
