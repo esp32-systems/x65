@@ -13,6 +13,7 @@ It needs a C compiler, CMake and SDL3. `build/x65 --help` lists the options.
 
 | | |
 | --- | --- |
+| `<file>` | Start this file, from anywhere on the PC. It can be before or after the options |
 | `-start <file>` | A program on the storage |
 | `-load <file>` | One from anywhere on the PC |
 | `-old` | The display chip as it was before November 2025 |
